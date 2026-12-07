@@ -11,8 +11,8 @@ main :: proc() {
 	filename := "day01/input.txt"
 	input := parse_input(filename)
 
-	// the problem
 	fmt.println("part 1:", part1(input[:]))
+	fmt.println("part 2:", part2(input[:]))
 }
 
 Entry :: struct {
@@ -22,17 +22,7 @@ Entry :: struct {
 
 // takes in the input and get the 3 most common items
 part1 :: proc(input: []uint) -> uint {
-
-	count_map := map[uint]int{}
-	defer delete(count_map)
-	for item in input {
-		count_map[item] += 1
-	}
-
-	entries := make([dynamic]Entry, 0, len(count_map), context.allocator)
-	for label, count in count_map {
-		append(&entries, Entry{label, count})
-	}
+	entries := get_entries_count(input)
 
 	result: uint = 1
 	slice.sort_by(entries[:], proc(a, b: Entry) -> bool {
@@ -46,7 +36,36 @@ part1 :: proc(input: []uint) -> uint {
 	return result
 }
 
-parse_input :: proc(filename: string) -> [dynamic]uint {
+part2 :: proc(input: []uint) -> uint {
+	entries := get_entries_count(input)
+	result: uint = 1
+	slice.sort_by(entries[:], proc(a, b: Entry) -> bool {
+		return a.count <= b.count
+	})
+
+	for e in entries[:3] {
+		result *= e.label
+	}
+
+	return result
+}
+
+get_entries_count :: proc(input: []uint) -> []Entry {
+	count_map := map[uint]int{}
+	defer delete(count_map)
+	for item in input {
+		count_map[item] += 1
+	}
+
+	entries := make([dynamic]Entry, 0, len(count_map), context.allocator)
+	for label, count in count_map {
+		append(&entries, Entry{label, count})
+	}
+
+	return entries[:]
+}
+
+parse_input :: proc(filename: string) -> []uint {
 	input, err := os.read_entire_file(filename, context.allocator)
 	if err != nil {
 		fmt.eprintln("failed to read file", err)
@@ -66,7 +85,7 @@ parse_input :: proc(filename: string) -> [dynamic]uint {
 		append(&result, temp)
 	}
 
-	return result
+	return result[:]
 }
 
 @(test)
@@ -77,5 +96,16 @@ part1_test :: proc(t: ^testing.T) {
 	fmt.eprintln("len items:", len(items))
 	testing.expect(t, len(items) == 21, "len of example input should be 21")
 
-	testing.expect(t, part1(items[:]) == 186276, "example result should be  186276")
+	testing.expect(t, part1(items[:]) == 186276, "example result should be 186276")
+}
+
+@(test)
+part2_test :: proc(t: ^testing.T) {
+	fmt.eprintln("test part 2")
+	test_filename := "day01/example.txt"
+	items := parse_input(test_filename)
+	fmt.eprintln("len items:", len(items))
+	testing.expect(t, len(items) == 21, "len of example input should be 21")
+
+	testing.expect(t, part2(items[:]) == 193050, "example result should be 193050")
 }
