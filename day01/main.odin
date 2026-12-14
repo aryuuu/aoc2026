@@ -10,6 +10,7 @@ import "core:testing"
 main :: proc() {
 	filename := "day01/input.txt"
 	input := parse_input(filename)
+	defer delete(input)
 
 	fmt.println("part 1:", part1(input[:]))
 	fmt.println("part 2:", part2(input[:]))
@@ -23,6 +24,7 @@ Entry :: struct {
 // takes in the input and get the 3 most common items
 part1 :: proc(input: []uint) -> uint {
 	entries := get_entries_count(input)
+	defer delete(entries)
 
 	result: uint = 1
 	slice.sort_by(entries[:], proc(a, b: Entry) -> bool {
@@ -38,6 +40,7 @@ part1 :: proc(input: []uint) -> uint {
 
 part2 :: proc(input: []uint) -> uint {
 	entries := get_entries_count(input)
+	defer delete(entries)
 	result: uint = 1
 	slice.sort_by(entries[:], proc(a, b: Entry) -> bool {
 		return a.count <= b.count
@@ -93,6 +96,7 @@ part1_test :: proc(t: ^testing.T) {
 	fmt.eprintln("test part 1")
 	test_filename := "day01/example.txt"
 	items := parse_input(test_filename)
+	defer delete(items)
 	fmt.eprintln("len items:", len(items))
 	testing.expect(t, len(items) == 21, "len of example input should be 21")
 
@@ -104,6 +108,7 @@ part2_test :: proc(t: ^testing.T) {
 	fmt.eprintln("test part 2")
 	test_filename := "day01/example.txt"
 	items := parse_input(test_filename)
+	defer delete(items)
 	fmt.eprintln("len items:", len(items))
 	testing.expect(t, len(items) == 21, "len of example input should be 21")
 
