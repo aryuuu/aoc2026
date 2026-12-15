@@ -6,7 +6,17 @@ import "core:os"
 import "core:strings"
 import "core:testing"
 
+color_to_pos := map[rune]uint {
+	'r' = 1,
+	'o' = 2,
+	'y' = 3,
+	'g' = 4,
+	'b' = 5,
+	'v' = 6,
+}
+
 main :: proc() {
+	defer delete(color_to_pos)
 	filename := "day02/input.txt"
 	input, err := os.read_entire_file(filename, context.allocator)
 	if err != nil {
@@ -22,35 +32,59 @@ main :: proc() {
 part1 :: proc(program: string) -> uint {
 	position: uint = 1
 
-	color_to_pos := map[rune]uint {
-		'r' = 1,
-		'o' = 2,
-		'y' = 3,
-		'g' = 4,
-		'b' = 5,
-		'v' = 6,
-	}
-
-	defer delete(color_to_pos)
-
 	for c in program {
 		pos := color_to_pos[c]
 		rel_pos := position % 6
-		if rel_pos == pos {
-			// r, r -> 6
-			position += 6
-		} else if rel_pos < pos {
-			// r, o -> 1
-			position += (pos - rel_pos)
-		} else {
-			// o, r ->
-			position += (6 - rel_pos) + pos
-		}
+		step := count_distance(rel_pos, c)
+		position += step
 	}
 
 	return position - 1
 }
 
+
+part2 :: proc(program: string) -> uint {
+	position: uint = 1
+
+	return position - 1
+}
+
+count_distance :: proc(origin: uint, target: rune) -> uint {
+	// ori := color_to_pos[origin]
+	ori := origin
+	tar := color_to_pos[target]
+	if ori == tar {
+		// r, r -> 6
+		return 6
+	} else if ori < tar {
+		// r, o -> 1
+		return tar - ori
+	} else {
+		// o, r ->
+		return (6 - ori) + tar
+	}
+}
+
+@(test)
+test_count_distance :: proc(t: ^testing.T) {
+	TA :: struct {
+		origin:   uint,
+		target:   rune,
+		expected: uint,
+	}
+
+	tas := []TA {
+		{origin = 1, target = 'o', expected = 1},
+		{origin = 1, target = 'y', expected = 2},
+		{origin = 2, target = 'r', expected = 5},
+		{origin = 1, target = 'r', expected = 6},
+	}
+
+	for ta in tas {
+		res := count_distance(ta.origin, ta.target)
+		testing.expect(t, res == ta.expected)
+	}
+}
 
 @(test)
 test_part1 :: proc(t: ^testing.T) {
